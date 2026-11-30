@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>IT.tickets</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg:#0b0e14; --surface:#111620; --card:#161c2a; --border:#1f2d45;
+            --accent:#00d4ff; --accent2:#ff6b35; --success:#00e5a0;
+            --warn:#ffbe3d; --danger:#ff4757; --text:#e4eaf5; --muted:#5a6a85;
+            --mono:'Share Tech Mono',monospace; --sans:'DM Sans',sans-serif;
+        }
+        *{box-sizing:border-box;margin:0;padding:0;}
+        body{background:var(--bg);color:var(--text);font-family:var(--sans),serif;min-height:100vh;overflow-x:hidden;}
+        body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+        .page{position:relative;z-index:1;}
+        .hidden{display:none!important;}
+
+
+        #home-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;}
+        .logo-wrap{text-align:center;margin-bottom:56px;}
+        .logo-main{font-family:var(--mono),serif;font-size:clamp(2.4rem,6vw,4rem);letter-spacing:.12em;color:var(--accent);text-shadow:0 0 40px rgba(0,212,255,.4);line-height:1;}
+        .logo-dot{color:var(--accent2);}
+        .logo-sub{font-family:var(--mono),serif;font-size:.75rem;color:var(--muted);letter-spacing:.3em;margin-top:10px;}
+        .home-cards{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;width:100%;max-width:700px;}
+        .home-card{flex:1 1 280px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:36px 28px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden;}
+        .home-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,212,255,.05) 0%,transparent 60%);pointer-events:none;}
+        .home-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,212,255,.12);}
+        .home-card .card-icon{font-size:2.2rem;margin-bottom:16px;}
+        .home-card h2{font-size:1.15rem;font-weight:600;margin-bottom:8px;}
+        .home-card p{font-size:.85rem;color:var(--muted);line-height:1.6;}
+        .home-card .card-arrow{display:inline-block;margin-top:20px;font-family:var(--mono),serif;font-size:.75rem;color:var(--accent);letter-spacing:.1em;}
+
+
+        .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;}
+        .modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:440px;position:relative;animation:slideUp .25s ease;max-height:90vh;overflow-y:auto;}
+        @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+        .modal-close{position:absolute;top:16px;right:20px;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;}
+        .modal-close:hover{color:var(--text);}
+        .modal h3{font-family:var(--mono),serif;font-size:1.1rem;color:var(--accent);margin-bottom:4px;letter-spacing:.08em;}
+        .modal .modal-sub{font-size:.8rem;color:var(--muted);margin-bottom:24px;}
+        .tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg);border-radius:10px;padding:4px;}
+        .tab-btn{flex:1;padding:8px;border:none;background:none;color:var(--muted);font-family:var(--sans),serif;font-size:.85rem;border-radius:7px;cursor:pointer;transition:all .15s;}
+        .tab-btn.active{background:var(--card);color:var(--accent);border:1px solid var(--border);}
+
+
+        .field{margin-bottom:14px;}
+        .field label{display:block;font-size:.72rem;font-family:var(--mono),serif;color:var(--muted);letter-spacing:.1em;margin-bottom:5px;}
+        .field input,.field select,.field textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 13px;color:var(--text);font-family:var(--sans),serif;font-size:.9rem;outline:none;transition:border-color .15s;}
+        .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
+        .field textarea{resize:vertical;min-height:110px;}
+        .field select option{background:var(--bg);}
+        .section-label{font-family:var(--mono),serif;font-size:.65rem;color:var(--accent);letter-spacing:.15em;text-transform:uppercase;margin:18px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border);}
+        .btn{width:100%;padding:12px;border:none;border-radius:10px;font-family:var(--sans),serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:.03em;}
+        .btn:active{transform:scale(.98);}
+        .btn-primary{background:var(--accent);color:#000;}
+        .btn-primary:hover{opacity:.88;}
+        .btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border);}
+        .btn-secondary:hover{border-color:var(--accent);}
+        .btn-danger{background:var(--danger);color:#fff;}
+        .btn-warn{background:var(--warn);color:#000;}
+        .btn-sm{width:auto;padding:6px 14px;font-size:.78rem;border-radius:7px;}
+        .msg-error{font-size:.8rem;color:var(--danger);margin-top:10px;min-height:18px;}
+        .msg-success{font-size:.8rem;color:var(--success);margin-top:10px;min-height:18px;}
+        .link-btn{background:none;border:none;color:var(--accent);font-size:.82rem;cursor:pointer;font-family:var(--sans),serif;padding:0;text-decoration:underline;margin-top:10px;display:inline-block;}
+        .link-btn:hover{color:var(--text);}
+
+
+        #dashboard-page{display:flex;min-height:100vh;}
+        .sidebar{width:240px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;}
+        .sidebar-logo{font-family:var(--mono),serif;font-size:1.1rem;color:var(--accent);letter-spacing:.1em;padding:24px 24px 22px;border-bottom:1px solid var(--border);}
+        .sidebar-logo span{color:var(--accent2);}
+        .sidebar-user{padding:18px 24px;border-bottom:1px solid var(--border);}
+        .sidebar-user .u-name{font-weight:600;font-size:.9rem;}
+        .sidebar-user .u-role{font-family:var(--mono),serif;font-size:.68rem;color:var(--accent);letter-spacing:.1em;margin-top:3px;}
+
+
+        .sidebar-nav{padding:12px 0;flex:1;}
+        .nav-section{font-family:var(--mono),serif;font-size:.6rem;color:var(--muted);letter-spacing:.2em;padding:12px 24px 4px;text-transform:uppercase;}
+        .nav-item{display:flex;align-items:center;gap:12px;padding:10px 24px;cursor:pointer;color:var(--muted);font-size:.87rem;transition:all .15s;border-left:3px solid transparent;}
+        .nav-item:hover{color:var(--text);background:rgba(255,255,255,.03);}
+        .nav-item.active{color:var(--accent);background:rgba(0,212,255,.06);border-left-color:var(--accent);}
+        .sidebar-footer{padding:20px 24px;border-top:1px solid var(--border);}
+        .main-content{flex:1;padding:36px;overflow-y:auto;}
+        .content-panel{display:none;}
+        .content-panel.active{display:block;}
+        .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+        .panel-title{font-family:var(--mono),serif;font-size:1.15rem;color:var(--text);letter-spacing:.06em;}
+        .panel-title span{color:var(--accent);}
+
+
+        .stats-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:28px;}
+        .stat-card{flex:1 1 130px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;}
+        .stat-card .stat-val{font-family:var(--mono),serif;font-size:2rem;color:var(--accent);line-height:1;}
+        .stat-card .stat-label{font-size:.78rem;color:var(--muted);margin-top:6px;}
+
+
+        .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+        table{width:100%;border-collapse:collapse;}
+        thead tr{background:var(--surface);}
+        th{padding:11px 15px;text-align:left;font-family:var(--mono),serif;font-size:.65rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;border-bottom:1px solid var(--border);}
+        td{padding:12px 15px;font-size:.84rem;border-bottom:1px solid rgba(31,45,69,.5);vertical-align:middle;}
+        tbody tr:last-child td{border-bottom:none;}
+        tbody tr:hover{background:rgba(255,255,255,.02);}
+        .empty-row td{color:var(--muted);font-style:italic;text-align:center;padding:28px;}
+
+
+        .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.68rem;font-family:var(--mono),serif;font-weight:600;letter-spacing:.04em;}
+
+
+
+
+        .ticket-form-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;max-width:600px;}
+        .assignee-list{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;max-height:150px;overflow-y:auto;}
+        .assignee-list label{display:flex;align-items:center;gap:10px;padding:5px 4px;font-size:.85rem;cursor:pointer;border-radius:6px;}
+        .assignee-list label:hover{background:rgba(255,255,255,.03);}
+        .assignee-list input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px;}
+
+
+        .links-grid{display:flex;gap:16px;flex-wrap:wrap;}
+        .link-card{flex:1 1 200px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 18px;cursor:pointer;transition:border-color .2s,transform .2s;text-decoration:none;display:block;}
+        .link-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+        .link-card .lc-icon{font-size:1.8rem;margin-bottom:10px;}
+        .link-card .lc-title{font-weight:600;font-size:.88rem;color:var(--text);}
+        .link-card .lc-desc{font-size:.76rem;color:var(--muted);margin-top:4px;}
+
+
+
+
+        .ticket-detail{font-size:.87rem;line-height:1.7;}
+        .td-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+        .td-label{font-family:var(--mono),serif;font-size:.68rem;color:var(--muted);min-width:90px;padding-top:2px;letter-spacing:.08em;}
+        .td-msg{background:var(--bg);padding:14px;border-radius:10px;font-size:.83rem;line-height:1.7;border:1px solid var(--border);flex:1;}
+
+
+
+
+        @media(max-width:640px){
+            .sidebar{width:190px;}
+            .main-content{padding:18px 14px;}
+            .modal{padding:24px 20px;}
+        }
+    </style>
+</head>
+<body>
+
+
+<!-- HOME -->
+<div id="home-page" class="page hidden">
+    <div class="logo-wrap">
+        <div class="logo-main">IT<span class="logo-dot">.</span>tickets</div>
+        <div class="logo-sub">INTERNAL SUPPORT SYSTEM</div>
+    </div>
+    <div class="home-cards">
+        <div class="home-card" onclick="openModal('login')">
+            <div class="card-icon">🔐</div>
+            <h2>Sign In</h2>
+            <p>Access your dashboard with your registered credentials. Works for both users and IT administrators.</p>
+            <span class="card-arrow">→ SIGN IN</span>
+        </div>
+        <div class="home-card" onclick="openModal('register')">
+            <div class="card-icon">✦</div>
+            <h2>Create Account</h2>
+            <p>Register as a standard user, or use your IT admin PIN to create an administrator account.</p>
+            <span class="card-arrow">→ REGISTER</span>
+        </div>
+    </div>
+</div>
+
+
+<!-- LOGIN MODAL -->
+<div id="modal-login" class="modal-backdrop hidden">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('login')">✕</button>
+        <h3>// SIGN IN</h3>
+        <p class="modal-sub">Enter your credentials to continue</p>
+        <div class="field"><label>USERNAME</label><label for="li-user"></label><input id="li-user" type="text" placeholder="your.username" autocomplete="off"/></div>
+        <div class="field"><label>PASSWORD</label><label for="li-pass"></label><input id="li-pass" type="password" placeholder="••••••••"/></div>
+        <button class="btn btn-primary" onclick="doLogin()">Sign In →</button>
+        <div id="li-err" class="msg-error"></div>
+        <button class="link-btn" onclick="switchToForgot()">Forgot password?</button>
+    </div>
+</div>
+
+
+<!-- REGISTER MODAL -->
+<div id="modal-register" class="modal-backdrop hidden">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('register')">✕</button>
+        <h3>// CREATE ACCOUNT</h3>
+        <p class="modal-sub">Set up your IT.tickets account</p>
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-user" onclick="switchRegTab('user')">Standard User</button>
+            <button class="tab-btn" id="tab-admin" onclick="switchRegTab('admin')">IT Admin</button>
+        </div>
+
+
+        <div class="section-label">Account Info</div>
+        <div class="field"><label>FULL NAME</label><label for="reg-name"></label><input id="reg-name" type="text" placeholder="Jane Doe"/></div>
+        <div class="field"><label>USERNAME</label><label for="reg-user"></label><input id="reg-user" type="text" placeholder="jane.doe" autocomplete="off"/></div>
+        <div class="field"><label>PASSWORD</label><label for="reg-pass"></label><input id="reg-pass" type="password" placeholder="Min. 6 characters"/></div>
+        <div class="field hidden" id="admin-pin-field">
+            <label>ADMIN PIN</label>
+            <label for="reg-pin"></label><input id="reg-pin" type="password" placeholder="Enter IT admin PIN"/>
+        </div>
+
+
+        <div class="section-label">Security Questions</div>
+        <div class="field">
+            <label>FAVORITE COLOR</label>
+            <label for="reg-color"></label><select id="reg-color">
+            <option value="">— Select an answer —</option>
+            <option value="blue">Blue</option>
+            <option value="red">Red</option>
+            <option value="green">Green</option>
+            <option value="purple">Purple</option>
+            <option value="black">Black</option>
+        </select>
+        </div>
+        <div class="field">
+            <label>FAVORITE ANIMAL</label>
+            <label for="reg-animal"></label><select id="reg-animal">
+            <option value="">— Select an answer —</option>
+            <option value="dog">Dog</option>
+            <option value="cat">Cat</option>
+            <option value="eagle">Eagle</option>
+            <option value="wolf">Wolf</option>
+            <option value="dolphin">Dolphin</option>
+        </select>
+        </div>
+
+
+        <button class="btn btn-primary" onclick="doRegister()">Create Account</button>
+        <div id="reg-err" class="msg-error"></div>
+        <div id="reg-ok" class="msg-success"></div>
+    </div>
+</div>
+
+
+<!-- FORGOT PASSWORD -->
+<div id="modal-forgot" class="modal-backdrop hidden">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('forgot')">✕</button>
+        <h3>// RESET PASSWORD</h3>
+        <p class="modal-sub">Answer your security questions to reset your password</p>
+
+
+        <!-- Step 1: Username -->
+        <div id="forgot-step1">
+            <div class="field"><label>USERNAME</label><label for="fp-user"></label><input id="fp-user" type="text" placeholder="your.username" autocomplete="off"/></div>
+            <button class="btn btn-primary" onclick="forgotStep1()">Continue →</button>
+            <div id="fp-err1" class="msg-error"></div>
+        </div>
+
+
+        <!-- Step 2: Security Questions -->
+        <div id="forgot-step2" class="hidden">
+            <div class="field">
+                <label>FAVORITE COLOR</label>
+                <label for="fp-color"></label><select id="fp-color">
+                <option value="">— Select an answer —</option>
+                <option value="blue">Blue</option>
+                <option value="red">Red</option>
+                <option value="green">Green</option>
+                <option value="purple">Purple</option>
+                <option value="black">Black</option>
+            </select>
+            </div>
+            <div class="field">
+                <label>FAVORITE ANIMAL</label>
+                <label for="fp-animal"></label><select id="fp-animal">
+                <option value="">— Select an answer —</option>
+                <option value="dog">Dog</option>
+                <option value="cat">Cat</option>
+                <option value="eagle">Eagle</option>
+                <option value="wolf">Wolf</option>
+                <option value="dolphin">Dolphin</option>
+            </select>
+            </div>
+            <button class="btn btn-primary" onclick="forgotStep2()">Verify →</button>
+            <div id="fp-err2" class="msg-error"></div>
+        </div>
+
+
+        <!-- Step 3: New Password -->
+        <div id="forgot-step3" class="hidden">
+            <div class="field"><label>NEW PASSWORD</label><label for="fp-newpass"></label><input id="fp-newpass" type="password" placeholder="Min. 6 characters"/></div>
+            <div class="field"><label>CONFIRM PASSWORD</label><label for="fp-confirmpass"></label><input id="fp-confirmpass" type="password" placeholder="Re-enter new password"/></div>
+            <button class="btn btn-primary" onclick="forgotStep3()">Reset Password</button>
+            <div id="fp-err3" class="msg-error"></div>
+            <div id="fp-ok3" class="msg-success"></div>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADMIN RESET PASSWORD MODAL -->
+<div id="modal-adminreset" class="modal-backdrop hidden">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('adminreset')">✕</button>
+        <h3>// RESET USER PASSWORD</h3>
+        <p class="modal-sub" id="adminreset-sub">Set a new password for this account</p>
+        <div class="field"><label>NEW PASSWORD</label><label for="ar-newpass"></label><input id="ar-newpass" type="password" placeholder="Min. 6 characters"/></div>
+        <div class="field"><label>CONFIRM PASSWORD</label><label for="ar-confirmpass"></label><input id="ar-confirmpass" type="password" placeholder="Re-enter new password"/></div>
+        <button class="btn btn-warn" onclick="doAdminReset()">⚡ Reset Password</button>
+        <div id="ar-err" class="msg-error"></div>
+        <div id="ar-ok" class="msg-success"></div>
+    </div>
+</div>
+
+
+<!-- TICKET DETAIL MODAL -->
+<div id="modal-ticket" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:500px;max-height:90vh;overflow-y:auto">
+        <button class="modal-close" onclick="closeModal('ticket')">✕</button>
+        <h3>// TICKET DETAIL</h3>
+        <p class="modal-sub" id="td-id-label" style="font-family:var(--mono),serif;letter-spacing:.08em;color:var(--accent)"></p>
+        <div class="ticket-detail">
+            <div class="td-row"><span class="td-label">SUBJECT</span><span id="td-subject"></span></div>
+            <div class="td-row"><span class="td-label">PRIORITY</span><span id="td-priority"></span></div>
+            <div class="td-row"><span class="td-label">STATUS</span><span id="td-status"></span></div>
+            <div class="td-row"><span class="td-label">FROM</span><span id="td-from"></span></div>
+            <div class="td-row"><span class="td-label">SUBMITTED</span><span id="td-date"></span></div>
+            <div class="td-row"><span class="td-label">ASSIGNED TO</span><span id="td-assigned"></span></div>
+            <div class="td-row" style="flex-direction:column;gap:6px">
+                <span class="td-label">MESSAGE</span>
+                <span id="td-message" class="td-msg"></span>
+            </div>
+        </div>
+        <section aria-labelledby="td-replies-label" style="margin-top:20px">
+            <h4 id="td-replies-label">Replies</h4>
+            <div id="td-replies"></div>
+            <form id="td-reply-form" style="margin-top:14px">
+                <div class="field">
+                    <label for="td-reply-message">Reply</label>
+                    <textarea id="td-reply-message" maxlength="2000" required></textarea>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Post Reply</button>
+                <p id="td-reply-feedback" role="status"></p>
+            </form>
+        </section>
+        <section aria-labelledby="td-inventory-label" style="margin-top:20px">
+            <h4 id="td-inventory-label">Inventory Used</h4>
+            <ul id="td-inventory-used" style="padding-left:20px"></ul>
+            <form id="td-inventory-form" class="hidden" style="margin-top:14px">
+                <div class="field">
+                    <label for="td-inventory-item">Inventory item</label>
+                    <select id="td-inventory-item" required></select>
+                </div>
+                <div class="field">
+                    <label for="td-inventory-quantity">Quantity used</label>
+                    <input id="td-inventory-quantity" type="number" min="1" step="1" value="1" required>
+                </div>
+                <button class="btn btn-secondary btn-sm" type="submit">Record Item</button>
+                <p id="td-inventory-feedback" role="status"></p>
+            </form>
+        </section>
+        <section aria-labelledby="td-resolution-label" style="margin-top:20px">
+            <h4 id="td-resolution-label">Resolution Notes</h4>
+            <div id="td-resolution-notes"></div>
+        </section>
+        <button id="td-reopen" class="btn btn-secondary btn-sm hidden" type="button" style="margin-top:14px">Reopen Ticket</button>
+        <p id="td-reopen-feedback" role="status"></p>
+        <form id="td-status-form" class="hidden" style="margin-top:20px">
+            <div class="field">
+                <label for="td-status-select">Ticket status</label>
+                <select id="td-status-select" required>
+                    <option>Open</option>
+                    <option>In Progress</option>
+                    <option>Waiting on User</option>
+                    <option>Resolved</option>
+                </select>
+            </div>
+            <div id="td-resolution-field" class="field hidden">
+                <label for="td-resolution-note">What fixed the issue?</label>
+                <textarea id="td-resolution-note" maxlength="2000"></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Save Status</button>
+            <p id="td-status-feedback" role="status"></p>
+        </form>
+    </div>
+</div>
+
+
+<!-- ADD INVENTORY MODAL -->
+<div id="modal-inv" class="modal-backdrop hidden">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('inv')">✕</button>
+        <h3>// ADD ITEM</h3>
+        <p class="modal-sub">Add a new item to inventory</p>
+        <div class="field"><label>ITEM NAME</label><label for="inv-name"></label><input id="inv-name" type="text" placeholder="e.g. USB-C Hub"/></div>
+        <div class="field"><label>CATEGORY</label>
+            <label for="inv-cat"></label><select id="inv-cat">
+                <option>Hardware</option><option>Peripherals</option><option>Cables</option>
+                <option>Software</option><option>Consumables</option><option>Other</option>
+            </select>
+        </div>
+        <div class="field"><label>QUANTITY</label><label for="inv-qty"></label><input id="inv-qty" type="number" min="0" value="1"/></div>
+        <button class="btn btn-primary" onclick="addInventoryItem()">Add Item</button>
+        <div id="inv-err" class="msg-error"></div>
+    </div>
+</div>
+
+
+<!-- DASHBOARD -->
+<div id="dashboard-page" class="page hidden">
+    <aside class="sidebar">
+        <div class="sidebar-logo">IT<span>.</span>tickets</div>
+        <div class="sidebar-user">
+            <div class="u-name" id="sb-name">—</div>
+            <div class="u-role" id="sb-role">USER</div>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        <div class="sidebar-footer">
+            <button class="btn btn-secondary" style="font-size:.82rem;padding:10px" onclick="signOut()">⇠ Sign Out</button>
+        </div>
+    </aside>
+
+
+    <main class="main-content">
+
+
+        <!-- USER: Overview -->
+        <div class="content-panel" id="panel-overview">
+            <div class="panel-header"><div class="panel-title"><span>//</span> DASHBOARD</div></div>
+            <div class="stats-row">
+                <div class="stat-card"><div class="stat-val" id="u-stat-open">0</div><div class="stat-label">Active Tickets</div></div>
+                <div class="stat-card"><div class="stat-val" id="u-stat-resolved">0</div><div class="stat-label">Resolved Tickets</div></div>
+            </div>
+            <p style="color:var(--muted);font-size:.88rem;line-height:1.9;max-width:520px">
+                Welcome to <strong style="color:var(--text)">IT.tickets</strong> — your internal IT support portal.
+                Use the sidebar to submit a support request, review resolved issues, or browse helpful resources.
+                Our IT team typically responds within one business day.
+            </p>
+        </div>
+
+
+        <!-- USER: Create Ticket -->
+        <div class="content-panel" id="panel-create-ticket">
+            <div class="panel-header"><div class="panel-title"><span>//</span> NEW TICKET</div></div>
+            <div class="ticket-form-wrap">
+                <div class="field"><label>SUBJECT</label><label for="tk-subject"></label><input id="tk-subject" type="text" placeholder="Brief description of the issue"/></div>
+                <div class="field"><label>PRIORITY / IMPORTANCE</label>
+                    <label for="tk-priority"></label><select id="tk-priority">
+                        <option value="Low">🟢  Low — General inquiry or minor inconvenience</option>
+                        <option value="Medium" selected>🟡  Medium — Issue affecting daily workflow</option>
+                        <option value="High">🔴  High — Critical / blocking issue</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>ASSIGN TO — IT ADMINS</label>
+                    <div class="assignee-list" id="tk-assignees"></div>
+                </div>
+                <div class="field"><label>MESSAGE</label>
+                    <label for="tk-message"></label><textarea id="tk-message" placeholder="Describe the issue in detail. Include error messages, steps to reproduce, or any relevant context."></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitTicket()">⬆ Send Ticket</button>
+                <div id="tk-msg" class="msg-success"></div>
+            </div>
+        </div>
+
+
+        <!-- USER: My Tickets -->
+        <div class="content-panel" id="panel-my-tickets">
+            <div class="panel-header"><div class="panel-title"><span>//</span> MY TICKETS</div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Subject</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+                    <tbody id="my-tickets-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- SHARED: Quick Links -->
+        <div class="content-panel" id="panel-quick-links">
+            <div class="panel-header"><div class="panel-title"><span>//</span> QUICK LINKS</div></div>
+            <div class="links-grid">
+                <a class="link-card" href="https://support.microsoft.com" target="_blank"><div class="lc-icon">🪟</div><div class="lc-title">Microsoft Support</div><div class="lc-desc">Windows, Office 365, Azure help docs</div></a>
+                <a class="link-card" href="https://support.google.com" target="_blank"><div class="lc-icon">🔎</div><div class="lc-title">Google Support</div><div class="lc-desc">Workspace, Gmail, Drive guides</div></a>
+                <a class="link-card" href="https://www.cybrary.it" target="_blank"><div class="lc-icon">🛡️</div><div class="lc-title">Cybersecurity Training</div><div class="lc-desc">Free security awareness courses</div></a>
+                <a class="link-card" href="https://haveibeenpwned.com" target="_blank"><div class="lc-icon">🔐</div><div class="lc-title">Breach Check</div><div class="lc-desc">Check if credentials were exposed</div></a>
+                <a class="link-card" href="https://www.speedtest.net" target="_blank"><div class="lc-icon">📡</div><div class="lc-title">Network Speed Test</div><div class="lc-desc">Diagnose connectivity issues</div></a>
+                <a class="link-card" href="https://learn.microsoft.com" target="_blank"><div class="lc-icon">📚</div><div class="lc-title">Microsoft Learn</div><div class="lc-desc">Free IT training &amp; certifications</div></a>
+            </div>
+        </div>
+
+
+        <!-- ADMIN: Overview -->
+        <div class="content-panel" id="panel-admin-overview">
+            <div class="panel-header"><div class="panel-title"><span>//</span> ADMIN DASHBOARD</div></div>
+            <div class="stats-row">
+                <div class="stat-card"><div class="stat-val" id="a-stat-users">0</div><div class="stat-label">Total Users</div></div>
+                <div class="stat-card"><div class="stat-val" id="a-stat-pending">0</div><div class="stat-label">Pending Tickets</div></div>
+                <div class="stat-card"><div class="stat-val" id="a-stat-resolved">0</div><div class="stat-label">Resolved</div></div>
+                <div class="stat-card"><div class="stat-val" id="a-stat-inv">0</div><div class="stat-label">Inventory Items</div></div>
+            </div>
+            <p style="color:var(--muted);font-size:.88rem;line-height:1.9;max-width:520px">
+                You are signed in as an <strong style="color:var(--accent2)">IT Administrator</strong>.
+                Use the sidebar to manage user accounts, review and resolve tickets, track inventory, or browse support resources.
+            </p>
+        </div>
+
+
+        <!-- ADMIN: All Users -->
+        <div class="content-panel" id="panel-all-users">
+            <div class="panel-header"><div class="panel-title"><span>//</span> USER ACCOUNTS</div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Full Name</th><th>Username</th><th>Role</th><th>Tickets Filed</th><th>Actions</th></tr></thead>
+                    <tbody id="all-users-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- ADMIN: Pending -->
+        <div class="content-panel" id="panel-pending">
+            <div class="panel-header"><div class="panel-title"><span>//</span> PENDING TICKETS</div></div>
+            <div class="field" style="max-width:250px">
+                <label for="pending-filter">Queue</label>
+                <select id="pending-filter">
+                    <option value="all">All Pending Tickets</option>
+                    <option value="mine">Assigned to Me</option>
+                    <option value="unassigned">Unassigned</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Subject</th><th>From</th><th>Priority</th><th>Status</th><th>Assigned To</th><th></th></tr></thead>
+                    <tbody id="pending-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- ADMIN: Resolved -->
+        <div class="content-panel" id="panel-resolved">
+            <div class="panel-header"><div class="panel-title"><span>//</span> RESOLVED TICKETS</div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>ID</th><th>Subject</th><th>From</th><th>Priority</th><th>Status</th><th></th></tr></thead>
+                    <tbody id="resolved-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <!-- ADMIN: Inventory -->
+        <div class="content-panel" id="panel-inventory">
+            <div class="panel-header">
+                <div class="panel-title"><span>//</span> INVENTORY &amp; SUPPLIES</div>
+                <button class="btn btn-primary btn-sm" onclick="openModal('inv')">+ Add Item</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Stock Status</th><th>Actions</th></tr></thead>
+                    <tbody id="inventory-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+    </main>
+</div>
+
+
+<div id="toast"></div>
+
+
+<script>
+    // ================================================================
+    //  CONSTANTS
+    // ================================================================
+    const ADMIN_PIN = "1234";
+
+
+    const LS = {
+        ACCOUNTS:   "itt_accounts",
+        TICKET_INVENTORY: "itt_ticket_inventory",
+        TICKETS:    "itt_tickets",
+        INVENTORY:  "itt_inventory",
+        SESSION:    "itt_session",
+        TICKET_CTR: "itt_ticket_ctr"
+    };
+
+
+    // ================================================================
+    //  localStorage
+    // ================================================================
+    function lsGet(key, fallback) {
+        try {
+            const v = localStorage.getItem(key);
+            return v !== null ? JSON.parse(v) : fallback;
+        } catch (e) { return fallback; }
+    }
+    function lsSet(key, val) {
+        try {
+            localStorage.setItem(key, JSON.stringify(val));
+            return true;
+        } catch (e) {
+            console.error("localStorage write failed:", e);
+            return false;
+        }
+    }
+
+
+    // ================================================================
+    //  DATABASE LAYER
+    // ================================================================
+    function ticketInventoryState() {
+        return lsGet(LS.TICKET_INVENTORY, null) || {
+            tickets: lsGet(LS.TICKETS, []),
+            inventory: lsGet(LS.INVENTORY, [])
+        };
+    }
+
+    const db = {
+        accounts()       { return lsGet(LS.ACCOUNTS,  []); },
+        tickets()        { return ticketInventoryState().tickets; },
+        inventory()      { return ticketInventoryState().inventory; },
+        session()        { return lsGet(LS.SESSION,   null); },
+        saveAccounts(v)  { lsSet(LS.ACCOUNTS,  v); },
+        saveTickets(tickets) { return this.saveTicketInventory({ ...ticketInventoryState(), tickets }); },
+        saveInventory(inventory) { return this.saveTicketInventory({ ...ticketInventoryState(), inventory }); },
+        saveTicketInventory(state) { return lsSet(LS.TICKET_INVENTORY, state); },
+        saveSession(v)   { lsSet(LS.SESSION,   v); },
+        nextTicketId() {
+            const ctr = lsGet(LS.TICKET_CTR, 0) + 1;
+            lsSet(LS.TICKET_CTR, ctr);
+            return "TKT-" + String(ctr).padStart(3, "0");
+        }
+    };
+
+
+    // ================================================================
+    //  INIT STORAGE — starts blank
+    // ================================================================
+    function initStorage() {
+        if (!localStorage.getItem(LS.ACCOUNTS))   db.saveAccounts([]);
+        if (!localStorage.getItem(LS.TICKET_CTR)) lsSet(LS.TICKET_CTR, 0);
+    }
+
+
+    // ================================================================
+    //  STATE STATUS
+    // ================================================================
+    let currentUser      = null;
+    let activeTicketId   = null;
+    let regRole          = "user";
+    let forgotUsername   = null;
+    let adminResetTarget = null;
+
+
+    function openModal(name) {
+        document.getElementById("modal-" + name).classList.remove("hidden");
+    }
+    function closeModal(name) {
+        document.getElementById("modal-" + name).classList.add("hidden");
+        clearFeedback();
+    }
+    function clearFeedback() {
+        ["li-err","reg-err","reg-ok","fp-err1","fp-err2","fp-err3","fp-ok3",
+            "ar-err","ar-ok","tk-msg","inv-err"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = "";
+        });
+    }
+
+
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.addEventListener("click", e => {
+            if (e.target === e.currentTarget) closeModal(bd.id.replace("modal-", ""));
+        });
+    });
+
+
+    // ================================================================
+    //  REGISTER TAB
+    // ================================================================
+    function switchRegTab(role) {
+        regRole = role;
+        document.getElementById("tab-user").classList.toggle("active",  role === "user");
+        document.getElementById("tab-admin").classList.toggle("active", role === "admin");
+        const pf = document.getElementById("admin-pin-field");
+        role === "admin" ? pf.classList.remove("hidden") : pf.classList.add("hidden");
+    }
+
+
+    // ================================================================
+    //  REGISTER
+    // ================================================================
+    function doRegister() {
+        const name   = document.getElementById("reg-name").value.trim();
+        const user   = document.getElementById("reg-user").value.trim().toLowerCase();
+        const pass   = document.getElementById("reg-pass").value;
+        const pin    = document.getElementById("reg-pin").value;
+        const color  = document.getElementById("reg-color").value;
+        const animal = document.getElementById("reg-animal").value;
+        const err    = document.getElementById("reg-err");
+        const ok     = document.getElementById("reg-ok");
+        err.textContent = ""; ok.textContent = "";
+
+
+        if (!name || !user || !pass)       { err.textContent = "All account fields are required."; return; }
+        if (pass.length < 6)               { err.textContent = "Password must be at least 6 characters."; return; }
+        if (!/^[a-z0-9._-]+$/.test(user)) { err.textContent = "Username: letters, numbers, dots, hyphens only."; return; }
+        if (!color || !animal)             { err.textContent = "Please answer both security questions."; return; }
+
+
+        const accounts = db.accounts();
+        if (accounts.find(a => a.username === user)) { err.textContent = "Username already taken."; return; }
+        if (regRole === "admin" && pin !== ADMIN_PIN) { err.textContent = "Incorrect admin PIN. Contact your IT manager."; return; }
+
+
+        accounts.push({ name, username: user, password: pass, role: regRole, secColor: color, secAnimal: animal });
+        db.saveAccounts(accounts);
+        ok.textContent = "Account created successfully. You can now sign in.";
+        ["reg-name","reg-user","reg-pass","reg-pin"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("reg-color").value  = "";
+        document.getElementById("reg-animal").value = "";
+    }
+
+
+    // ================================================================
+    //  LOGIN / LOGOUT
+    // ================================================================
+    function doLogin() {
+        const user = document.getElementById("li-user").value.trim().toLowerCase();
+        const pass = document.getElementById("li-pass").value;
+        const err  = document.getElementById("li-err");
+        err.textContent = "";
+        const found = db.accounts().find(a => a.username === user && a.password === pass);
+        if (!found) { err.textContent = "Invalid username or password."; return; }
+        currentUser = found;
+        db.saveSession({ username: found.username });
+        closeModal("login");
+        loadDashboard();
+    }
+
+
+    function signOut() {
+        currentUser = null;
+        db.saveSession(null);
+        document.getElementById("dashboard-page").classList.add("hidden");
+        document.getElementById("home-page").classList.remove("hidden");
+    }
+
+
+    // ================================================================
+    //  FORGOT PASSWORD — 3-step actions
+    // ================================================================
+    function switchToForgot() {
+        closeModal("login");
+        forgotUsername = null;
+        document.getElementById("fp-user").value        = "";
+        document.getElementById("fp-color").value       = "";
+        document.getElementById("fp-animal").value      = "";
+        document.getElementById("fp-newpass").value     = "";
+        document.getElementById("fp-confirmpass").value = "";
+        document.getElementById("forgot-step1").classList.remove("hidden");
+        document.getElementById("forgot-step2").classList.add("hidden");
+        document.getElementById("forgot-step3").classList.add("hidden");
+        openModal("forgot");
+    }
+
+
+    function forgotStep1() {
+        const user = document.getElementById("fp-user").value.trim().toLowerCase();
+        const err  = document.getElementById("fp-err1");
+        err.textContent = "";
+        if (!user) { err.textContent = "Please enter your username."; return; }
+        const found = db.accounts().find(a => a.username === user);
+        if (!found) { err.textContent = "No account found with that username."; return; }
+        forgotUsername = user;
+        document.getElementById("forgot-step1").classList.add("hidden");
+        document.getElementById("forgot-step2").classList.remove("hidden");
+    }
+
+
+    function forgotStep2() {
+        const color  = document.getElementById("fp-color").value;
+        const animal = document.getElementById("fp-animal").value;
+        const err    = document.getElementById("fp-err2");
+        err.textContent = "";
+        if (!color || !animal) { err.textContent = "Please answer both security questions."; return; }
+        const account = db.accounts().find(a => a.username === forgotUsername);
+        if (account.secColor !== color || account.secAnimal !== animal) {
+            err.textContent = "Security answers do not match. Please try again."; return;
+        }
+        document.getElementById("forgot-step2").classList.add("hidden");
+        document.getElementById("forgot-step3").classList.remove("hidden");
+    }
+
+
+    function forgotStep3() {
+        const newpass     = document.getElementById("fp-newpass").value;
+        const confirmpass = document.getElementById("fp-confirmpass").value;
+        const err         = document.getElementById("fp-err3");
+        const ok          = document.getElementById("fp-ok3");
+        err.textContent = ""; ok.textContent = "";
+        if (newpass.length < 6)     { err.textContent = "Password must be at least 6 characters."; return; }
+        if (newpass !== confirmpass) { err.textContent = "Passwords do not match."; return; }
+        const accounts = db.accounts();
+        const idx = accounts.findIndex(a => a.username === forgotUsername);
+        accounts[idx].password = newpass;
+        db.saveAccounts(accounts);
+        ok.textContent = "Password reset! You can now sign in.";
+        setTimeout(() => { closeModal("forgot"); openModal("login"); }, 1800);
+    }
+
+
+    // ================================================================
+    //  ADMIN RESET PASSWORD
+    // ================================================================
+    function openAdminReset(username) {
+        adminResetTarget = username;
+        document.getElementById("adminreset-sub").textContent = "Resetting password for: @" + username;
+        document.getElementById("ar-newpass").value     = "";
+        document.getElementById("ar-confirmpass").value = "";
+        document.getElementById("ar-err").textContent   = "";
+        document.getElementById("ar-ok").textContent    = "";
+        openModal("adminreset");
+    }
+
+
+    function doAdminReset() {
+        const newpass     = document.getElementById("ar-newpass").value;
+        const confirmpass = document.getElementById("ar-confirmpass").value;
+        const err         = document.getElementById("ar-err");
+        const ok          = document.getElementById("ar-ok");
+        err.textContent = ""; ok.textContent = "";
+        if (newpass.length < 6)     { err.textContent = "Password must be at least 6 characters."; return; }
+        if (newpass !== confirmpass) { err.textContent = "Passwords do not match."; return; }
+        const accounts = db.accounts();
+        const idx = accounts.findIndex(a => a.username === adminResetTarget);
+        if (idx === -1) { err.textContent = "User not found."; return; }
+        accounts[idx].password = newpass;
+        db.saveAccounts(accounts);
+        ok.textContent = "Password reset successfully for @" + adminResetTarget + ".";
+        showToast("Password reset for @" + adminResetTarget, "success");
+        setTimeout(() => closeModal("adminreset"), 1800);
+    }
+
+
+    // ================================================================
+    //  DASHBOARD
+    // ================================================================
+    function loadDashboard() {
+        document.getElementById("home-page").classList.add("hidden");
+        document.getElementById("dashboard-page").classList.remove("hidden");
+        document.getElementById("sb-name").textContent = currentUser.name;
+        const roleEl = document.getElementById("sb-role");
+        roleEl.textContent = currentUser.role === "admin" ? "IT ADMINISTRATOR" : "USER";
+        roleEl.className   = "u-role" + (currentUser.role === "admin" ? " admin" : "");
+        buildNav();
+        currentUser.role === "admin" ? showPanel("admin-overview") : showPanel("overview");
+    }
+
+
+    function buildNav() {
+        const nav = document.getElementById("sidebar-nav");
+        if (currentUser.role === "user") {
+            nav.innerHTML = `
+     <div class="nav-section">MAIN</div>
+     <div class="nav-item" id="nav-overview"      onclick="navTo('overview',updateUserStats)">🏠 Overview</div>
+     <div class="nav-section">SUPPORT</div>
+     <div class="nav-item" id="nav-create-ticket" onclick="navTo('create-ticket',buildAssigneeList)">✏️ Write a Ticket</div>
+     <div class="nav-item" id="nav-my-tickets"   onclick="navTo('my-tickets',renderMyTickets)">🎫 My Tickets</div>
+     <div class="nav-section">RESOURCES</div>
+     <div class="nav-item" id="nav-quick-links"   onclick="navTo('quick-links')">🔗 Quick Links</div>`;
+            updateUserStats();
+        } else {
+            nav.innerHTML = `
+     <div class="nav-section">MAIN</div>
+     <div class="nav-item" id="nav-admin-overview" onclick="navTo('admin-overview',updateAdminStats)">🏠 Overview</div>
+     <div class="nav-section">MANAGE</div>
+     <div class="nav-item" id="nav-all-users"      onclick="navTo('all-users',renderAllUsers)">👥 User Accounts</div>
+     <div class="nav-item" id="nav-pending"        onclick="navTo('pending',renderPendingTickets)">🎫 Pending Tickets</div>
+     <div class="nav-item" id="nav-resolved"       onclick="navTo('resolved',renderResolvedTickets)">✔ Resolved Tickets</div>
+     <div class="nav-section">RESOURCES</div>
+     <div class="nav-item" id="nav-quick-links"    onclick="navTo('quick-links')">🔗 Quick Links</div>
+     <div class="nav-item" id="nav-inventory"      onclick="navTo('inventory',renderInventory)">📦 Inventory</div>`;
+            document.getElementById("pending-filter").value = "all";
+            updateAdminStats();
+        }
+    }
+
+
+    function navTo(panel, callback) {
+        showPanel(panel);
+        if (callback) callback();
+    }
+
+
+    function showPanel(name) {
+        document.querySelectorAll(".content-panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        const p = document.getElementById("panel-" + name);
+        if (p) p.classList.add("active");
+        const n = document.getElementById("nav-" + name);
+        if (n) n.classList.add("active");
+    }
+
+
+    // ================================================================
+    //  STATS
+    // ================================================================
+    function updateUserStats() {
+        const mine = db.tickets().filter(t => t.from === currentUser.username);
+        document.getElementById("u-stat-open").textContent     = mine.filter(t => t.status !== "Resolved").length;
+        document.getElementById("u-stat-resolved").textContent = mine.filter(t => t.status === "Resolved").length;
+    }
+    function updateAdminStats() {
+        const tks = db.tickets();
+        document.getElementById("a-stat-users").textContent    = db.accounts().length;
+        document.getElementById("a-stat-pending").textContent  = tks.filter(t => t.status !== "Resolved").length;
+        document.getElementById("a-stat-resolved").textContent = tks.filter(t => t.status === "Resolved").length;
+        document.getElementById("a-stat-inv").textContent      = db.inventory().length;
+    }
+
+
+    // ================================================================
+    //  CREATE TICKET
+    // ================================================================
+    function buildAssigneeList() {
+        const admins = db.accounts().filter(a => a.role === "admin");
+        const wrap   = document.getElementById("tk-assignees");
+        if (!admins.length) {
+            wrap.innerHTML = `<span style="color:var(--muted);font-size:.82rem">No IT admins registered yet.</span>`;
+            return;
+        }
+        wrap.innerHTML = admins.map(a => `
+   <label>
+     <input type="checkbox" value="${esc(a.username)}" checked/>
+     ${esc(a.name)} <span style="color:var(--muted);font-size:.75rem;font-family:var(--mono),serif">(@${esc(a.username)})</span>
+   </label>`).join("");
+    }
+
+
+    function submitTicket() {
+        const subject  = document.getElementById("tk-subject").value.trim();
+        const priority = document.getElementById("tk-priority").value;
+        const message  = document.getElementById("tk-message").value.trim();
+        const msgEl    = document.getElementById("tk-msg");
+        if (!subject || !message) {
+            msgEl.style.color = "var(--danger)";
+            msgEl.textContent = "Subject and message are required.";
+            return;
+        }
+        const assigned = [...document.querySelectorAll("#tk-assignees input[type=checkbox]:checked")].map(c => c.value);
+        const ticket = {
+            id: db.nextTicketId(), subject, priority,
+            status: "Open", from: currentUser.username,
+            assignedTo: assigned, message, date: new Date().toISOString()
+        };
+        const tickets = db.tickets();
+        tickets.push(ticket);
+        db.saveTickets(tickets);
+        document.getElementById("tk-subject").value = "";
+        document.getElementById("tk-message").value = "";
+        msgEl.style.color = "var(--success)";
+        msgEl.textContent = "Ticket " + ticket.id + " submitted successfully.";
+        updateUserStats();
+        showToast("Ticket " + ticket.id + " submitted!", "success");
+    }
+
+
+    // ================================================================
+    //  TICKET DETAIL
+    // ================================================================
+    function openTicketDetail(id) {
+        const ticket = db.tickets().find(t => t.id === id);
+        if (!canViewTicket(ticket)) return;
+        activeTicketId = id;
+        document.getElementById("td-id-label").textContent  = ticket.id;
+        document.getElementById("td-subject").textContent   = ticket.subject;
+        document.getElementById("td-from").textContent      = "@" + ticket.from;
+        document.getElementById("td-date").textContent      = new Date(ticket.date).toLocaleString();
+        document.getElementById("td-message").textContent   = ticket.message;
+        document.getElementById("td-priority").innerHTML    = `<span class="badge badge-${ticket.priority}">${ticket.priority}</span>`;
+        renderTicketResolution(ticket);
+        document.getElementById("td-assigned").textContent  =
+            ticket.assignedTo && ticket.assignedTo.length ? ticket.assignedTo.map(u => "@" + u).join(", ") : "Unassigned";
+        document.getElementById("td-status-form").classList.toggle("hidden", currentUser.role !== "admin");
+        document.getElementById("td-status-select").value = ticket.status;
+        document.getElementById("td-resolution-note").value = "";
+        document.getElementById("td-reopen-feedback").textContent = "";
+        updateResolutionField();
+        document.getElementById("td-status-feedback").textContent = "";
+        document.getElementById("td-reply-form").reset();
+        document.getElementById("td-reply-feedback").textContent = "";
+        renderTicketReplies(ticket);
+        renderTicketInventory(ticket);
+        const inventoryForm = document.getElementById("td-inventory-form");
+        inventoryForm.reset();
+        inventoryForm.classList.toggle("hidden", currentUser.role !== "admin");
+        document.getElementById("td-inventory-feedback").textContent = "";
+        if (currentUser.role === "admin") populateTicketInventory();
+        openModal("ticket");
+    }
+
+
+    function canViewTicket(ticket) {
+        return Boolean(ticket && currentUser &&
+            (currentUser.role === "admin" || ticket.from === currentUser.username));
+    }
+
+    function renderTicketReplies(ticket) {
+        const thread = document.getElementById("td-replies");
+        thread.replaceChildren();
+        const replies = ticket.replies || [];
+        if (!replies.length) thread.textContent = "No replies yet.";
+        for (const reply of replies) {
+            const entry = document.createElement("div");
+            entry.className = "td-row";
+            entry.style.display = "block";
+            const author = document.createElement("strong");
+            author.textContent = "@" + reply.author + (reply.role === "admin" ? " (IT)" : "");
+            const time = document.createElement("small");
+            time.textContent = " · " + new Date(reply.date).toLocaleString();
+            const message = document.createElement("div");
+            message.style.whiteSpace = "pre-wrap";
+            message.style.overflowWrap = "anywhere";
+            message.textContent = reply.message;
+            entry.append(author, time, message);
+            thread.append(entry);
+        }
+    }
+
+    document.getElementById("td-reply-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const input = document.getElementById("td-reply-message");
+        const feedback = document.getElementById("td-reply-feedback");
+        const message = input.value.trim();
+        if (!message || message.length > input.maxLength) {
+            feedback.textContent = "Enter a reply of up to 2,000 characters.";
+            return;
+        }
+        const tickets = db.tickets();
+        const ticket = tickets.find(t => t.id === activeTicketId);
+        if (!canViewTicket(ticket)) {
+            feedback.textContent = "This ticket is unavailable.";
+            return;
+        }
+        ticket.replies = [...(ticket.replies || []), {
+            author: currentUser.username,
+            role: currentUser.role,
+            message,
+            date: new Date().toISOString()
+        }];
+        if (!db.saveTickets(tickets)) {
+            feedback.textContent = "Could not save your reply. Try again.";
+            return;
+        }
+        renderTicketReplies(ticket);
+        input.value = "";
+        feedback.textContent = "Reply posted.";
+    });
+
+    function renderTicketInventory(ticket) {
+        const list = document.getElementById("td-inventory-used");
+        list.replaceChildren();
+        const usage = ticket.inventoryUsed || [];
+        if (!usage.length) {
+            const entry = document.createElement("li");
+            entry.textContent = "No inventory recorded.";
+            list.append(entry);
+        }
+        for (const item of usage) {
+            const entry = document.createElement("li");
+            entry.textContent = item.quantity + " × " + item.name + " (" + item.category + ")";
+            list.append(entry);
+        }
+    }
+
+    function populateTicketInventory() {
+        const select = document.getElementById("td-inventory-item");
+        select.replaceChildren();
+        const placeholder = document.createElement("option");
+        const items = db.inventory();
+        placeholder.value = "";
+        placeholder.textContent = items.length ? "Select an item" : "No inventory items available";
+        select.append(placeholder);
+        items.forEach((item, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.textContent = item.name + " (" + item.category + ", " + item.qty + " available)";
+            option.disabled = item.qty <= 0;
+            option.dataset.item = JSON.stringify([item.id, item.name, item.category]);
+            select.append(option);
+        });
+    }
+
+    document.getElementById("td-inventory-form").addEventListener("submit", event => {
+        event.preventDefault();
+        if (currentUser?.role !== "admin") return;
+        const feedback = document.getElementById("td-inventory-feedback");
+        const select = document.getElementById("td-inventory-item");
+        const quantityInput = document.getElementById("td-inventory-quantity");
+        const quantity = quantityInput.valueAsNumber;
+        if (!select.value || !Number.isSafeInteger(quantity) || quantity < 1) {
+            feedback.textContent = "Select an item and enter a positive whole quantity.";
+            return;
+        }
+        const { tickets, inventory } = ticketInventoryState();
+        const item = inventory[Number(select.value)];
+        if (!item || select.selectedOptions[0]?.dataset.item !== JSON.stringify([item.id, item.name, item.category])) {
+            populateTicketInventory();
+            feedback.textContent = "Inventory changed. Select the item again.";
+            return;
+        }
+        if (quantity > item.qty) {
+            feedback.textContent = "Only " + item.qty + " available. Enter a smaller quantity.";
+            return;
+        }
+        const ticket = tickets.find(t => t.id === activeTicketId);
+        if (!ticket) {
+            feedback.textContent = "This ticket is unavailable.";
+            return;
+        }
+        ticket.inventoryUsed = [...(ticket.inventoryUsed || []), {
+            inventoryId: item.id, name: item.name, category: item.category, quantity
+        }];
+        item.qty -= quantity;
+        if (!db.saveTicketInventory({ tickets, inventory })) {
+            feedback.textContent = "Could not record the item. Try again.";
+            return;
+        }
+        renderTicketInventory(ticket);
+        event.currentTarget.reset();
+        populateTicketInventory();
+        renderInventory();
+        updateAdminStats();
+        feedback.textContent = "Item recorded. " + item.qty + " remaining.";
+    });
+
+    function canReopenTicket(ticket) {
+        return ticket?.status === "Resolved" && ticket.from === currentUser?.username;
+    }
+
+    function renderTicketResolution(ticket) {
+        document.getElementById("td-status").textContent = ticket.status;
+        document.getElementById("td-reopen").classList.toggle("hidden", !canReopenTicket(ticket));
+        const notes = document.getElementById("td-resolution-notes");
+        notes.replaceChildren();
+        if (!ticket.resolutionNotes?.length) notes.textContent = "No resolution notes recorded.";
+        for (const note of ticket.resolutionNotes || []) {
+            const entry = document.createElement("div");
+            entry.className = "td-row";
+            entry.style.display = "block";
+            const author = document.createElement("strong");
+            author.textContent = "@" + note.author + " · " + new Date(note.date).toLocaleString();
+            const message = document.createElement("div");
+            message.style.whiteSpace = "pre-wrap";
+            message.style.overflowWrap = "anywhere";
+            message.textContent = note.message;
+            entry.append(author, message);
+            notes.append(entry);
+        }
+    }
+
+    function updateResolutionField() {
+        const resolving = document.getElementById("td-status-select").value === "Resolved" &&
+            document.getElementById("td-status").textContent !== "Resolved";
+        document.getElementById("td-resolution-field").classList.toggle("hidden", !resolving);
+        document.getElementById("td-resolution-note").required = resolving;
+    }
+
+    document.getElementById("td-status-select").addEventListener("change", updateResolutionField);
+
+    document.getElementById("td-reopen").addEventListener("click", () => {
+        const feedback = document.getElementById("td-reopen-feedback");
+        const tickets = db.tickets();
+        const ticket = tickets.find(t => t.id === activeTicketId);
+        if (!canReopenTicket(ticket)) {
+            feedback.textContent = "Only the owner can reopen a resolved ticket.";
+            return;
+        }
+        ticket.status = "Open";
+        if (!db.saveTickets(tickets)) {
+            feedback.textContent = "Could not reopen the ticket. Try again.";
+            return;
+        }
+        renderTicketResolution(ticket);
+        feedback.textContent = "Ticket reopened.";
+        renderMyTickets();
+        updateUserStats();
+    });
+
+    document.getElementById("td-status-form").addEventListener("submit", event => {
+        event.preventDefault();
+        if (currentUser?.role !== "admin") return;
+        const select = document.getElementById("td-status-select");
+        const feedback = document.getElementById("td-status-feedback");
+        const status = select.value;
+        if (!Array.from(select.options).some(option => option.value === status)) {
+            feedback.textContent = "Select a valid ticket status.";
+            return;
+        }
+        const tickets = db.tickets();
+        const ticket = tickets.find(t => t.id === activeTicketId);
+        if (!ticket) {
+            feedback.textContent = "This ticket is unavailable.";
+            return;
+        }
+        const noteInput = document.getElementById("td-resolution-note");
+        if (status === "Resolved" && ticket.status !== "Resolved") {
+            const message = noteInput.value.trim();
+            if (!message || message.length > noteInput.maxLength) {
+                feedback.textContent = "Describe what fixed the issue in up to 2,000 characters.";
+                return;
+            }
+            ticket.resolutionNotes = [...(ticket.resolutionNotes || []), {
+                author: currentUser.username, message, date: new Date().toISOString()
+            }];
+        }
+        ticket.status = status;
+        if (!db.saveTickets(tickets)) {
+            feedback.textContent = "Could not save the status. Try again.";
+            return;
+        }
+        renderTicketResolution(ticket);
+        noteInput.value = "";
+        updateResolutionField();
+        feedback.textContent = "Status updated.";
+        renderPendingTickets();
+        renderResolvedTickets();
+        updateAdminStats();
+    });
+
+
+    // ================================================================
+    //  UI Display Functions
+    // ================================================================
+    function renderMyTickets() {
+        const mine = db.tickets().filter(t => t.from === currentUser.username);
+        const body = document.getElementById("my-tickets-body");
+        if (!mine.length) { body.innerHTML = `<tr class="empty-row"><td colspan="5">No tickets yet.</td></tr>`; return; }
+        body.innerHTML = mine.map(t => `
+   <tr>
+     <td style="font-family:var(--mono),serif;font-size:.74rem;color:var(--muted)">${t.id}</td>
+     <td>${esc(t.subject)}</td>
+     <td><span class="badge badge-${t.priority}">${t.priority}</span></td>
+     <td><span class="badge">${esc(t.status)}</span></td>
+     <td><button class="btn btn-secondary btn-sm" onclick="openTicketDetail('${t.id}')">View</button></td>
+   </tr>`).join("");
+    }
+
+
+    function renderAllUsers() {
+        const accounts = db.accounts();
+        const tickets  = db.tickets();
+        const body     = document.getElementById("all-users-body");
+        if (!accounts.length) { body.innerHTML = `<tr class="empty-row"><td colspan="5">No accounts registered yet.</td></tr>`; return; }
+        body.innerHTML = accounts.map(a => {
+            const count = tickets.filter(t => t.from === a.username).length;
+            return `<tr>
+     <td>${esc(a.name)}</td>
+     <td style="font-family:var(--mono),serif;font-size:.82rem">@${esc(a.username)}</td>
+     <td><span class="badge badge-${a.role}">${a.role.toUpperCase()}</span></td>
+     <td>${count}</td>
+     <td><button class="btn btn-warn btn-sm" onclick="openAdminReset('${esc(a.username)}')">🔑 Reset Pwd</button></td>
+   </tr>`;
+        }).join("");
+    }
+
+
+    document.getElementById("pending-filter").addEventListener("change", renderPendingTickets);
+
+    function renderPendingTickets() {
+        if (currentUser?.role !== "admin") return;
+        const queue = document.getElementById("pending-filter").value;
+        const pending = db.tickets().filter(ticket => {
+            if (ticket.status === "Resolved") return false;
+            const assignees = Array.isArray(ticket.assignedTo) ? ticket.assignedTo : [];
+            if (queue === "mine") return assignees.includes(currentUser.username);
+            if (queue === "unassigned") return assignees.length === 0;
+            return true;
+        });
+        const body = document.getElementById("pending-body");
+        if (!pending.length) {
+            const message = {
+                mine: "No pending tickets assigned to you.",
+                unassigned: "No unassigned pending tickets."
+            }[queue] || "No pending tickets.";
+            body.innerHTML = `<tr class="empty-row"><td colspan="7">${message}</td></tr>`;
+            return;
+        }
+        body.innerHTML = pending.map(t => `
+   <tr>
+     <td style="font-family:var(--mono),serif;font-size:.74rem;color:var(--muted)">${t.id}</td>
+     <td>${esc(t.subject)}</td>
+     <td style="font-family:var(--mono),serif;font-size:.8rem">@${esc(t.from)}</td>
+     <td><span class="badge badge-${t.priority}">${t.priority}</span></td>
+     <td><span class="badge">${esc(t.status)}</span></td>
+     <td>${Array.isArray(t.assignedTo) && t.assignedTo.length ? t.assignedTo.map(username => "@" + esc(username)).join(", ") : "Unassigned"}</td>
+     <td><button class="btn btn-primary btn-sm" onclick="openTicketDetail('${t.id}')">Review</button></td>
+   </tr>`).join("");
+    }
+
+
+    function renderResolvedTickets() {
+        const resolved = db.tickets().filter(t => t.status === "Resolved");
+        const body     = document.getElementById("resolved-body");
+        if (!resolved.length) { body.innerHTML = `<tr class="empty-row"><td colspan="6">No resolved tickets yet.</td></tr>`; return; }
+        body.innerHTML = resolved.map(t => `
+   <tr>
+     <td style="font-family:var(--mono),serif;font-size:.74rem;color:var(--muted)">${t.id}</td>
+     <td>${esc(t.subject)}</td>
+     <td style="font-family:var(--mono),serif;font-size:.8rem">@${esc(t.from)}</td>
+     <td><span class="badge badge-${t.priority}">${t.priority}</span></td>
+     <td><span class="badge">${esc(t.status)}</span></td>
+     <td><button class="btn btn-secondary btn-sm" onclick="openTicketDetail('${t.id}')">View</button></td>
+   </tr>`).join("");
+    }
+
+
+    function renderInventory() {
+        const items = db.inventory();
+        const body  = document.getElementById("inventory-body");
+        if (!items.length) { body.innerHTML = `<tr class="empty-row"><td colspan="5">No inventory items yet. Add one above.</td></tr>`; return; }
+        body.innerHTML = items.map((item, i) => {
+            let cls, label;
+            if      (item.qty === 0) { cls = "inv-out"; label = "Out of Stock"; }
+            else if (item.qty <= 3)  { cls = "inv-low"; label = "Low Stock"; }
+            else                      { cls = "inv-ok";  label = "In Stock"; }
+            return `<tr>
+     <td>${esc(item.name)}</td>
+     <td style="color:var(--muted);font-size:.82rem">${esc(item.category)}</td>
+     <td>
+       <div style="display:flex;align-items:center;gap:8px">
+         <button class="btn btn-secondary btn-sm" onclick="adjustQty(${i},-1)" style="padding:3px 10px;font-size:1.1rem;line-height:1">−</button>
+         <span style="font-family:var(--mono),serif;min-width:26px;text-align:center">${item.qty}</span>
+         <button class="btn btn-secondary btn-sm" onclick="adjustQty(${i},1)"  style="padding:3px 10px;font-size:1.1rem;line-height:1">+</button>
+       </div>
+     </td>
+     <td><span class="badge ${cls}">${label}</span></td>
+     <td><button class="btn btn-danger btn-sm" onclick="removeInvItem(${i})">Remove</button></td>
+   </tr>`;
+        }).join("");
+    }
+
+
+    function adjustQty(idx, delta) {
+        const items = db.inventory();
+        items[idx].qty = Math.max(0, items[idx].qty + delta);
+        db.saveInventory(items);
+        renderInventory();
+        updateAdminStats();
+    }
+
+
+    function removeInvItem(idx) {
+        const items = db.inventory();
+        const name  = items[idx].name;
+        items.splice(idx, 1);
+        db.saveInventory(items);
+        renderInventory();
+        updateAdminStats();
+        showToast('"' + name + '" removed.', "info");
+    }
+
+
+    function addInventoryItem() {
+        const name = document.getElementById("inv-name").value.trim();
+        const cat  = document.getElementById("inv-cat").value;
+        const qty  = parseInt(document.getElementById("inv-qty").value, 10);
+        const err  = document.getElementById("inv-err");
+        err.textContent = "";
+        if (!name)             { err.textContent = "Item name is required."; return; }
+        if (isNaN(qty)||qty<0) { err.textContent = "Enter a valid quantity."; return; }
+        const items = db.inventory();
+        items.push({ id: "INV-" + String(items.length + 1).padStart(3,"0"), name, category: cat, qty });
+        db.saveInventory(items);
+        document.getElementById("inv-name").value = "";
+        document.getElementById("inv-qty").value  = "1";
+        closeModal("inv");
+        renderInventory();
+        updateAdminStats();
+        showToast('"' + name + '" added to inventory.', "success");
+    }
+
+
+    // ================================================================
+    //  Notifications
+    // ================================================================
+    let _toastTimer;
+    function showToast(msg, type) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className   = "show t-" + (type || "info");
+        clearTimeout(_toastTimer);
+        _toastTimer = setTimeout(() => { t.className = ""; }, 3200);
+    }
+
+
+    // ================================================================
+    //  Utilities
+    // ================================================================
+    function esc(s) {
+        return String(s)
+            .replace(/&/g,"&amp;")
+            .replace(/</g,"&lt;")
+            .replace(/>/g,"&gt;")
+            .replace(/"/g,"&quot;");
+    }
+
+
+    document.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        if (!document.getElementById("modal-login").classList.contains("hidden"))    doLogin();
+        if (!document.getElementById("modal-register").classList.contains("hidden")) doRegister();
+    });
+
+
+    // ================================================================
+    //  Session Status
+    // ================================================================
+    (function init() {
+        initStorage();
+        const session = db.session();
+        if (session && session.username) {
+            const found = db.accounts().find(a => a.username === session.username);
+            if (found) { currentUser = found; loadDashboard(); return; }
+        }
+        document.getElementById("home-page").classList.remove("hidden");
+    })();
+</script>
+</body>
+</html>
